@@ -14,7 +14,7 @@ To show a basic example, lets solve the traditional
 #      0<xmin ≤ x ≤1
 ```
 where C is the compliance and V the volume. The limit volume V̄ is set as a fraction of the total volume. This problem can be solved
-by using an Optimal Criteria (OC) as explained by Bensdso e and Kikuchi in their seminal paper of 1988.
+by using an Optimal Criteria (OC) as explained by Bensdsoe and Kikuchi in their seminal paper of 1988.
 
 The main function is the OC
 

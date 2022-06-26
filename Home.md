@@ -188,7 +188,7 @@ function dCompliance(m::Mesh,U::Vector,x::Vector,p::Float64)
         if contains(string(m.bmesh.etype),"truss")
            Ke = Keg_truss(m,ele)
         else
-            error("bla")   
+           Ke = Keg_solid(m,ele)
         end
 
         D[ele]  =  -p*x[ele]^(p-1)*dot(u,Ke,u)

@@ -1,4 +1,3 @@
-# Adding filter and projection to our simple Topology Optimization program.
 
 Recalling the previous example. If we intend to solve the same problem using elasticity (:solid2D or :solid3D elements), then we may face some common problems in topology optimization: checkerboard and mesh-dependency. 
 

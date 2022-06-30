@@ -135,7 +135,7 @@ function Volume(m::Mesh,x::Vector)
         A = m.geometries[geo].A
     
         # Length
-        L = Length(m.bmesh,j)  
+        L = BMesh.Length(m.bmesh,j)  
 
         # Add to the total volume
         volume = volume + L*A*x[j]
@@ -162,7 +162,7 @@ function dVolume(m::Mesh,x::Vector)
         A = m.geometries[geo].A
         
         # Length
-        L = Length(m.bmesh,j)  
+        L = BMesh.Length(m.bmesh,j)  
 
         # Local derivative
         D[j] = L*A
@@ -189,16 +189,15 @@ function dCompliance(m::Mesh,U::Vector,x::Vector,p::Float64)
         dofs = DOFs(m.bmesh,ele)
    
         # Element displacement in global reference
-        u = U[dofs] 
+        ul = U[dofs] 
 
-        # Element stiffness in global reference
-        if contains(string(m.bmesh.etype),"truss")
-           Ke = Keg_truss(m,ele)
-        else
-           Ke = Keg_solid(m,ele)
-        end
+        # Rotate to global reference
+        ug = To_global(ul,m,ele) 
 
-        D[ele]  =  -p*x[ele]^(p-1)*dot(u,Ke,u)
+        # Element stiffness in Local reference
+        Ke = Local_K(m,ele)
+
+        D[ele]  =  -p*x[ele]^(p-1)*dot(ug,Ke,ug)
 
     end
    

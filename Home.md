@@ -131,11 +131,11 @@ function Volume(m::Mesh,x::Vector)
     for j=1:m.bmesh.ne
         
         # Area
-        geo = m.geo_ele[j]
-        A = m.geometries[geo].A
+        geometry = Get_geometry(m,ele) 
+        A = geometry.A
     
         # Length
-        L = BMesh.Length(m.bmesh,j)  
+        L = LMesh.Length(m,j)  
 
         # Add to the total volume
         volume = volume + L*A*x[j]
@@ -158,11 +158,11 @@ function dVolume(m::Mesh,x::Vector)
     for j=1:m.bmesh.ne
     
         # Area
-        geo = m.geo_ele[j]
-        A = m.geometries[geo].A
-        
+        geometry = Get_geometry(m,ele) 
+        A = geometry.A
+    
         # Length
-        L = BMesh.Length(m.bmesh,j)  
+        L = LMesh.Length(m,j)  
 
         # Local derivative
         D[j] = L*A
@@ -186,7 +186,7 @@ function dCompliance(m::Mesh,U::Vector,x::Vector,p::Float64)
     for ele=1:m.bmesh.ne
 
         # Dofs
-        dofs = DOFs(m.bmesh,ele)
+        dofs = DOFs(m,ele)
    
         # Element displacement in global reference
         ul = U[dofs] 

@@ -11,16 +11,19 @@ using LFilter
 function main(vf=0.5,output="topo.sol")
 
     # Load the problem
-    m = Simply_supported2D(100,100,:solid2D)
+    mesh = Simply_supported2D(100,100,:solid2D)
     
     # Filter
-    filter = Filter(m,3*1.0/100)
+    filter = Filter(mesh,3*1.0/100)
 
     # Exponent (SIMP)
     p = 3.0
 
+    # Number of elements
+    ne = Get_ne(mesh)
+
     # Initial point
-    x = vf*ones(m.bmesh.ne)
+    x = vf*ones(ne)
 
     # Main loop
     for j=1:100
@@ -29,11 +32,11 @@ function main(vf=0.5,output="topo.sol")
         ρ = x2proj(x,filter)
 
         # Equilibrium
-        U,_ = Solve_linear(m;x=ρ,p=p)
+        U,_ = Solve_linear(mesh;x=ρ,p=p)
 
         # Sensitivities
-        dV = dVolume(m,ρ)
-        dC = dCompliance(m,U,ρ,p)
+        dV = dVolume(mesh,ρ)
+        dC = dCompliance(mesh,U,ρ,p)
 
         # Convert Sensitivities back to x
         dproj2dx!(x,dV,filter)
@@ -41,7 +44,7 @@ function main(vf=0.5,output="topo.sol")
         
 
         # OC
-        xn = OC(m,vf,x,dC,dV)
+        xn = OC(mesh,vf,x,dC,dV)
 
         # Stop criteria
         if norm(xn.-x).<1E-6
@@ -59,14 +62,14 @@ function main(vf=0.5,output="topo.sol")
     ρ = x2proj(x,filter)
 
     # Write solution
-    Gmsh_init(output,m)
+    Gmsh_init(output,mesh)
 
     # Write topology
-    Gmsh_element_scalar(m,ρ,output,"Topology")
+    Gmsh_element_scalar(mesh,ρ,output,"Topology")
 
     # As requested by Dr. Olavo, export the displacements
-    U,_ = Solve_linear(m;x=ρ,p=p)
-    Gmsh_nodal_vector(m,U,output,"Displacement")
+    U,_ = Solve_linear(mesh;x=ρ,p=p)
+    Gmsh_nodal_vector(mesh,U,output,"Displacement")
 
 end
 ```
@@ -75,9 +78,9 @@ The main modifications with respect to previous example are:
 
 1) Load the new package: using LFilter
 
-2) Use solid elements in our mesh: m = Simply_supported2D(100,100,:solid2D)
+2) Use solid elements in our mesh: mesh = Simply_supported2D(100,100,:solid2D)
 
-3) Create the filter with radius 0.03: filter = Filter(m,3*1.0/100)
+3) Create the filter with radius 0.03: filter = Filter(mesh,3*1.0/100)
 
 4) Filter field x to obtain field ρ
 

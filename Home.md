@@ -33,7 +33,7 @@ The main function is the OC
 #
 #      0<xmin ≤ x ≤1
 #
-function OC(m::Mesh,vf::Float64,x::Vector,dC::Vector,dV::Vector)
+function OC(mesh::Mesh,vf::Float64,x::Vector,dC::Vector,dV::Vector)
     
     
     # Initial interval
@@ -52,8 +52,11 @@ function OC(m::Mesh,vf::Float64,x::Vector,dC::Vector,dV::Vector)
     # Minimal value
     x_min = 1E-3
     
+    # Number of elements
+    ne = Get_ne(mesh)
+
     # Full volume
-    full_volume = Volume(m,ones(m.bmesh.ne))
+    full_volume = Volume(m,ones(ne))
     
     # Limit volume
     Vlimit = vf*full_volume
@@ -69,7 +72,7 @@ function OC(m::Mesh,vf::Float64,x::Vector,dC::Vector,dV::Vector)
        λ = (λ1 + λ2)/2
           
        # Loop along the elements
-       for j=1:m.bmesh.ne 
+       for j in mesh
               
            # Amplification factor 
            β = -min(0.0,dC[j])/(λ*dV[j]) 
@@ -93,7 +96,7 @@ function OC(m::Mesh,vf::Float64,x::Vector,dC::Vector,dV::Vector)
        end #j
          
        # Current volume
-       V = Volume(m,x_estim)
+       V = Volume(mesh,x_estim)
  
        # Test constraint
        if abs(λ2 - λ1)<=tol
@@ -123,19 +126,19 @@ Next, let's define the functions and derivatives needed to solve the optimizatio
 #
 # Volume
 #
-function Volume(m::Mesh,x::Vector)
+function Volume(mesh::Mesh,x::Vector)
    
     volume = 0.0
     
     # Loop for all elements
-    for ele=1:m.bmesh.ne
+    for ele in mesh
         
         # Area
-        geometry = Get_geometry(m,ele) 
+        geometry = Get_geometry(mesh,ele) 
         A = geometry.A
     
         # Length
-        L = LMesh.Length(m,ele)  
+        L = LMesh.Length(mesh,ele)  
 
         # Add to the total volume
         volume = volume + L*A*x[ele]
@@ -149,20 +152,23 @@ end
 ```
 
 ```julia
-function dVolume(m::Mesh,x::Vector)
+function dVolume(mesh::Mesh,x::Vector)
     
+    # Number of elements
+    ne = Get_ne(mesh)
+
     # Output 
-    D = zeros(m.bmesh.ne)
+    D = zeros(ne)
 
     # Loop for all elements
-    for ele=1:m.bmesh.ne
+    for ele in mesh
     
         # Area
-        geometry = Get_geometry(m,ele) 
+        geometry = Get_geometry(mesh,ele) 
         A = geometry.A
     
         # Length
-        L = LMesh.Length(m,ele)  
+        L = LMesh.Length(mesh,ele)  
 
         # Local derivative
         D[ele] = L*A
@@ -179,23 +185,27 @@ and
 
 ```julia
 
-function dCompliance(m::Mesh,U::Vector,x::Vector,p::Float64)
+function dCompliance(mesh::Mesh,U::Vector,x::Vector,p::Float64)
     
-    D = zeros(m.bmesh.ne)
+    # Number of elements
+    ne = Get_ne(mesh)
 
-    for ele=1:m.bmesh.ne
+    # Output vector
+    D = zeros(ne)
+
+    for ele in mesh
 
         # Dofs
-        dofs = DOFs(m,ele)
+        dofs = DOFs(mesh,ele)
    
         # Element displacement in global reference
         ul = U[dofs] 
 
         # Rotate to global reference
-        ug = To_global(ul,m,ele) 
+        ug = To_global(ul,mesh,ele) 
 
         # Element stiffness in Local reference
-        Ke = Local_K(m,ele)
+        Ke = Local_K(mesh,ele)
 
         D[ele]  =  -p*x[ele]^(p-1)*dot(ug,Ke,ug)
 
@@ -212,26 +222,29 @@ Main program
 function main(vf=0.5,output="topo.sol")
 
     # Load the problem
-    m = Simply_supported2D(6,6)
+    mesh = Simply_supported2D(6,6)
     
     # Exponent (SIMP)
     p = 3.0
+ 
+    # Number of elements
+    ne = Get_ne(mesh)
 
     # Initial point
-    x = vf*ones(m.bmesh.ne)
+    x = vf*ones(ne)
 
     # Main loop
     for j=1:100
 
         # Equilibrium
-        U,_ = Solve_linear(m;x=x,p=p)
+        U,_ = Solve_linear(mesh;x=x,p=p)
 
         # Sensitivities
-        dV = dVolume(m,x)
-        dC = dCompliance(m,U,x,p)
+        dV = dVolume(mesh,x)
+        dC = dCompliance(mesh,U,x,p)
 
         # OC
-        xn = OC(m,vf,x,dC,dV)
+        xn = OC(mesh,vf,x,dC,dV)
 
         # Stop criteria
         if norm(xn.-x).<1E-6
@@ -246,14 +259,14 @@ function main(vf=0.5,output="topo.sol")
     end
 
     # Write solution
-    Gmsh_init(output,m)
+    Gmsh_init(output,mesh)
 
     # Write topology
-    Gmsh_element_scalar(m,x,output,"Topology")
+    Gmsh_element_scalar(mesh,x,output,"Topology")
 
     # As requested by Dr. Olavo, export the displacements
-    U,_ = Solve_linear(m;x=x,p=p)
-    Gmsh_nodal_vector(m,U,output,"Displacement")
+    U,_ = Solve_linear(mesh;x=x,p=p)
+    Gmsh_nodal_vector(mesh,U,output,"Displacement")
 
 end
 

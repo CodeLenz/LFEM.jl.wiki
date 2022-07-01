@@ -128,19 +128,19 @@ function Volume(m::Mesh,x::Vector)
     volume = 0.0
     
     # Loop for all elements
-    for j=1:m.bmesh.ne
+    for ele=1:m.bmesh.ne
         
         # Area
         geometry = Get_geometry(m,ele) 
         A = geometry.A
     
         # Length
-        L = LMesh.Length(m,j)  
+        L = LMesh.Length(m,ele)  
 
         # Add to the total volume
-        volume = volume + L*A*x[j]
+        volume = volume + L*A*x[ele]
         
-    end #j
+    end #ele
     
     return volume
     
@@ -155,19 +155,19 @@ function dVolume(m::Mesh,x::Vector)
     D = zeros(m.bmesh.ne)
 
     # Loop for all elements
-    for j=1:m.bmesh.ne
+    for ele=1:m.bmesh.ne
     
         # Area
         geometry = Get_geometry(m,ele) 
         A = geometry.A
     
         # Length
-        L = LMesh.Length(m,j)  
+        L = LMesh.Length(m,ele)  
 
         # Local derivative
-        D[j] = L*A
+        D[ele] = L*A
         
-    end #j
+    end #ele
     
     return D
     
@@ -208,9 +208,6 @@ end
 
 Main program
 ```julia
-
-using LinearAlgebra
-using BMesh, LMesh, TMeshes, LFEM
 
 function main(vf=0.5,output="topo.sol")
 

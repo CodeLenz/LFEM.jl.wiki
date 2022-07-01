@@ -205,7 +205,11 @@ function dCompliance(mesh::Mesh,U::Vector,x::Vector,p::Float64)
         ug = U[dofs] 
 
         # Rotate to local reference
-        ul = ifelse(flag_truss,To_local(ug,mesh,ele),ug) 
+        if flag_truss
+           ul = To_local(ug,mesh,ele)
+        else
+           ul = ug
+        end 
 
         # Element stiffness in Local reference
         Ke = Local_K(mesh,ele)

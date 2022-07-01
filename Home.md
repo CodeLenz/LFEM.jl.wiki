@@ -202,15 +202,15 @@ function dCompliance(mesh::Mesh,U::Vector,x::Vector,p::Float64)
         dofs = DOFs(mesh,ele)
    
         # Element displacement in global reference
-        ul = U[dofs] 
+        ug = U[dofs] 
 
-        # Rotate to global reference
-        ug = ifelse(flag_truss,To_global(ul,mesh,ele),ul) 
+        # Rotate to local reference
+        ul = ifelse(flag_truss,To_local(ug,mesh,ele),ug) 
 
         # Element stiffness in Local reference
         Ke = Local_K(mesh,ele)
 
-        D[ele]  =  -p*x[ele]^(p-1)*dot(ug,Ke,ug)
+        D[ele]  =  -p*x[ele]^(p-1)*dot(u,Ke,ul)
 
     end
    

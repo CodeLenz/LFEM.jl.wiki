@@ -56,7 +56,7 @@ function OC(mesh::Mesh,vf::Float64,x::Vector,dC::Vector,dV::Vector)
     ne = Get_ne(mesh)
 
     # Full volume
-    full_volume = Volume(m,ones(ne))
+    full_volume = Volume(mesh,ones(ne))
     
     # Limit volume
     Vlimit = vf*full_volume

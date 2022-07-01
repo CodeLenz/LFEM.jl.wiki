@@ -193,6 +193,9 @@ function dCompliance(mesh::Mesh,U::Vector,x::Vector,p::Float64)
     # Output vector
     D = zeros(ne)
 
+    # Element class
+    flag_truss = Get_eclass(mesh)==:truss
+
     for ele in mesh
 
         # Dofs
@@ -202,7 +205,7 @@ function dCompliance(mesh::Mesh,U::Vector,x::Vector,p::Float64)
         ul = U[dofs] 
 
         # Rotate to global reference
-        ug = To_global(ul,mesh,ele) 
+        ug = ifelse(flag_truss,To_global(ul,mesh,ele),ul) 
 
         # Element stiffness in Local reference
         Ke = Local_K(mesh,ele)

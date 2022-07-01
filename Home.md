@@ -193,9 +193,7 @@ function dCompliance(mesh::Mesh,U::Vector,x::Vector,p::Float64)
     # Output vector
     D = zeros(ne)
 
-    # Element class
-    flag_truss = Get_eclass(mesh)==:truss
-
+    # Loop over elements in the mesh
     for ele in mesh
 
         # Dofs
@@ -204,13 +202,9 @@ function dCompliance(mesh::Mesh,U::Vector,x::Vector,p::Float64)
         # Element displacement in global reference
         ug = U[dofs] 
 
-        # Rotate to local reference
-        if flag_truss
-           ul = To_local(ug,mesh,ele)
-        else
-           ul = ug
-        end 
-
+        # If needed, rotate to local reference
+        ul = To_local(ug,mesh,ele)
+        
         # Element stiffness in Local reference
         Ke = Local_K(mesh,ele)
 

@@ -12,6 +12,9 @@ function main(vf=0.5,output="topo.sol")
 
     # Load the problem
     mesh = Simply_supported2D(100,100,:solid2D)
+
+    # It just makes sense to filter if not using truss
+    Get_eclass(mesh)==:solid || throw("main:: this example is for :solid2D or :solid3D elements")
     
     # Filter
     filter = Filter(mesh,3*1.0/100)

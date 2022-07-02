@@ -19,8 +19,9 @@ function main(vf=0.5,output="topo.sol")
     # Filter
     filter = Filter(mesh,3*1.0/100)
 
-    # Exponent (SIMP)
-    p = 3.0
+    # Material parametrization and derivative
+    kparam(xe::Float64,p=3.0)=xe^p
+    dkparam(xe::Float64,p=3.0)=p*xe^(p-1)
 
     # Number of elements
     ne = Get_ne(mesh)
@@ -35,11 +36,11 @@ function main(vf=0.5,output="topo.sol")
         ρ = x2proj(x,filter)
 
         # Equilibrium
-        U,_ = Solve_linear(mesh;x=ρ,p=p)
+        U,_ = Solve_linear(mesh,ρ,kparam)
 
         # Sensitivities
         dV = dVolume(mesh,ρ)
-        dC = dCompliance(mesh,U,ρ,p)
+        dC = dCompliance(mesh,U,ρ,dkparam)
 
         # Convert Sensitivities back to x
         dproj2dx!(x,dV,filter)
@@ -71,7 +72,7 @@ function main(vf=0.5,output="topo.sol")
     Gmsh_element_scalar(mesh,ρ,output,"Topology")
 
     # As requested by Dr. Olavo, export the displacements
-    U,_ = Solve_linear(mesh;x=ρ,p=p)
+    U,_ = Solve_linear(mesh,ρ,kparam)
     Gmsh_nodal_vector(mesh,U,output,"Displacement")
 
 end

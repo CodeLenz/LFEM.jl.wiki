@@ -185,7 +185,7 @@ and
 
 ```julia
 
-function dCompliance(mesh::Mesh,U::Vector,x::Vector,p::Float64)
+function dCompliance(mesh::Mesh,U::Vector,x::Vector,dkparam::Function)
     
     # Number of elements
     ne = Get_ne(mesh)
@@ -208,7 +208,7 @@ function dCompliance(mesh::Mesh,U::Vector,x::Vector,p::Float64)
         # Element stiffness in Local reference
         Ke = Local_K(mesh,ele)
 
-        D[ele]  =  -p*x[ele]^(p-1)*dot(ul,Ke,ul)
+        D[ele]  =  -dkparam(x[ele)*dot(ul,Ke,ul)
 
     end
    
@@ -225,9 +225,10 @@ function main(vf=0.5,output="topo.sol")
     # Load the problem
     mesh = Simply_supported2D(6,6)
     
-    # Exponent (SIMP)
-    p = 3.0
- 
+    # Material parametrization and derivative
+    kparam(xe::Float64,p=3.0)=xe^p
+    dkparam(xe::Float64,p=3.0)=p*xe^(p-1)
+
     # Number of elements
     ne = Get_ne(mesh)
 
@@ -238,11 +239,11 @@ function main(vf=0.5,output="topo.sol")
     for j=1:100
 
         # Equilibrium
-        U,_ = Solve_linear(mesh;x=x,p=p)
+        U,_ = Solve_linear(mesh,x,kparam)
 
         # Sensitivities
         dV = dVolume(mesh,x)
-        dC = dCompliance(mesh,U,x,p)
+        dC = dCompliance(mesh,U,x,dkparam)
 
         # OC
         xn = OC(mesh,vf,x,dC,dV)
@@ -266,7 +267,7 @@ function main(vf=0.5,output="topo.sol")
     Gmsh_element_scalar(mesh,x,output,"Topology")
 
     # As requested by Dr. Olavo, export the displacements
-    U,_ = Solve_linear(mesh;x=x,p=p)
+    U,_ = Solve_linear(mesh,x,kparam)
     Gmsh_nodal_vector(mesh,U,output,"Displacement")
 
 end

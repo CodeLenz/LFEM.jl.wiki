@@ -208,7 +208,7 @@ function dCompliance(mesh::Mesh,U::Vector,x::Vector,dkparam::Function)
         # Element stiffness in Local reference
         Ke = Local_K(mesh,ele)
 
-        D[ele]  =  -dkparam(x[ele)*dot(ul,Ke,ul)
+        D[ele]  =  -dkparam(x[ele])*dot(ul,Ke,ul)
 
     end
    

@@ -105,7 +105,7 @@ using BMesh, LMesh, TMeshes, LFEM, LFilter
 #      0<xmin ≤ x ≤1
 #
 
-using LinearAlgebra
+using LinearAlgebra, ProgressMeter
 using BMesh, LMesh, TMeshes, LFEM
 using LFilter
 
@@ -131,7 +131,7 @@ function main(vf=0.5,output="topo.sol")
     x = vf*ones(ne)
 
     # Main loop
-    for j=1:100
+    @showprogress "Optimizing..." for j=1:100
 
         # Filter 
         ρ = x2proj(x,filter)

@@ -11,7 +11,7 @@ using LFilter
 function main(vf=0.5,output="topo.sol")
 
     # Load the problem
-    mesh = Simply_supported2D(100,100,:solid2D)
+    mesh = Simply_supported2D(50,50,:solid2D)
 
     # It just makes sense to filter if not using truss
     Get_eclass(mesh)==:solid || throw("main:: this example is for :solid2D or :solid3D elements")
@@ -110,7 +110,7 @@ using LFilter
 function main(vf=0.5,output="topo.sol")
 
     # Load the problem
-    mesh = Simply_supported2D(100,100,:solid2D)
+    mesh = Simply_supported2D(50,50,:solid2D)
 
     # It just makes sense to filter if not using truss
     Get_eclass(mesh)==:solid || throw("main:: this example is for :solid2D or :solid3D elements")

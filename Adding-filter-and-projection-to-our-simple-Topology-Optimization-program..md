@@ -95,8 +95,6 @@ The main modifications with respect to previous example are:
 # Putting all together
 
 ```julia
-using BMesh, LMesh, TMeshes, LFEM, LFilter
-
 #
 # Min C(x)
 # S.t

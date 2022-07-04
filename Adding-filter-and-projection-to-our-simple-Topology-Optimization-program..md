@@ -4,7 +4,7 @@ Recalling the previous example. If we intend to solve the same problem using ela
 A common approach to solve both problems is to use spatial filter (with or without projection). This functionality is provided by package LFilter (in this repository). We only have to change the main function of our previous program
 
 ```julia
-using LinearAlgebra
+using LinearAlgebra, ProgressMeter
 using BMesh, LMesh, TMeshes, LFEM
 using LFilter
 
@@ -30,7 +30,7 @@ function main(vf=0.5,output="topo.sol")
     x = vf*ones(ne)
 
     # Main loop
-    for j=1:100
+    @showprogress "Optimizing..." for j=1:100
 
         # Filter 
         ρ = x2proj(x,filter)

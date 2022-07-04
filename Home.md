@@ -425,22 +425,17 @@ function Volume(mesh::Mesh,x::Vector)
     # Loop for all elements
     for ele in mesh
         
-        # Area
-        geometry = Get_geometry(mesh,ele) 
-        A = geometry.A
-    
-        # Length
-        L = LMesh.Length(mesh,ele)  
+        # Volume of this element
+        vol = Volume_element(mesh,ele)
 
         # Add to the total volume
-        volume = volume + L*A*x[ele]
+        volume = volume + vol*x[ele]
         
     end #ele
     
     return volume
     
 end
-
 
 function dVolume(mesh::Mesh,x::Vector)
     
@@ -453,15 +448,9 @@ function dVolume(mesh::Mesh,x::Vector)
     # Loop for all elements
     for ele in mesh
     
-        # Area
-        geometry = Get_geometry(mesh,ele) 
-        A = geometry.A
-    
-        # Length
-        L = LMesh.Length(mesh,ele)  
-
         # Local derivative
-        D[ele] = L*A
+        D[ele] = Volume_element(mesh,ele)
+
         
     end #ele
     

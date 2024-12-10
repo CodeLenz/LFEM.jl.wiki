@@ -81,8 +81,8 @@ function main(vf=0.3,output="topo_beso.sol")
         # Equilibrium
         U,F,_ = Solve_linear(mesh,ρ,kparam)
 
-        # Compliance sensitivities
-        dC = Sensitivity(mesh,U,ρ,dkparam)
+        # Sensitivity index for Compliance
+        dC = Sensitivity_index(mesh,U,ρ,dkparam)
 
         # ESED
         SN = dC ./ V
@@ -140,9 +140,9 @@ end
 
 
 #
-# Sensitivities - Compliance
+# Sensitivity index - Compliance
 #
-function Sensitivity(mesh::Mesh,U::Vector,x::Vector,dkparam::Function)
+function Sensitivity_index(mesh::Mesh,U::Vector,x::Vector,dkparam::Function)
     
     # Number of elements
     ne = Get_ne(mesh)

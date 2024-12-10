@@ -1,6 +1,7 @@
 The manuscript Zhi Hao Zuo, Yi Min Xie, A simple and compact Python code for complex 3D topology optimization, 2015, proposes a very simple algorithm to account for discrete values of relative density. The complete computer code using LFEM and LFilter is 
 
-'''julia
+
+```julia
 #
 # Min C(x)
 # S.t
@@ -13,9 +14,7 @@ using LinearAlgebra, ProgressMeter
 using BMesh, LMesh, TMeshes, LFEM
 using LFilter
 
-#
-# vf is the volume fraction
-#
+
 function main(vf=0.3,output="topo_beso.sol")
 
     Load the problem
@@ -25,7 +24,7 @@ function main(vf=0.3,output="topo_beso.sol")
     Ly = 5.0
     mesh = Cantilever_beam_bottom2D(nx,ny,:solid2D)
 
-    # It just makes sense to filter if using elasticity 
+    # It just makes sense to filter if not using truss
     Get_eclass(mesh)==:solid || throw("main:: this example is for :solid2D or :solid3D elements")
     
     # Element size
@@ -226,4 +225,6 @@ function BESO(x, D, Vlim, V, tol=1E-6, xmin=1E-3, xmax=1.0)
 
 end
 
-'''
+
+```
+
